@@ -2,13 +2,13 @@
 //
 // A solution is a coloring of the edges: each edge is empty (-1) or carries one
 // line of color c. Rules (per face, per color c = number of edges of c):
-//   even-sided face: every color appears on 0 or 2 edges
-//   odd-sided face : exactly one color appears on 1 edge (the line end), the others on 0 or 2
-// Each color class is then a set of disjoint paths (ending in odd faces) and loops
-// in the dual graph; within a face the two edges of one color are joined.
+//   at most one color appears on 1 edge (a line end), all others on 0 or 2
+// Each color class is then a set of disjoint paths and loops in the dual graph;
+// within a face the two edges of one color are joined.
 //
-// We pair up the odd faces with paths and then change the drawing with moves that
-// keep every rule satisfied, annealing towards the requested number of lines.
+// We choose the faces that hold a line end, pair them up with paths and then change
+// the drawing with moves that keep the rules and the chosen faces, annealing towards
+// the requested number of lines.
 
 import type { Polyhedron } from './geometry';
 
@@ -166,9 +166,20 @@ function shuffle<T>(a: T[], rng: Rng): T[] {
   return a;
 }
 
-/** Give every odd-sided face its line end. */
-function initialPaths(s: State, far: boolean): boolean {
-  const open = new Set(shuffle(s.g.faces.filter((f) => f.sides % 2).map((f) => f.id), s.rng));
+/**
+ * Choose the faces that hold a line end. A face can have lines on all its edges only if it has an
+ * end exactly when its number of sides is odd. Up to half of the faces deviate from that, as far
+ * as the edges that stay empty allow: every two deviating faces need at least one empty edge.
+ */
+function chooseEnds(g: Polyhedron, emptyEdges: number, rng: Rng): number[] {
+  const count = 2 * Math.floor(Math.min(g.faces.length / 2, emptyEdges) / 2); // even, like the number of odd faces
+  const deviating = new Set(shuffle(g.faces.map((f) => f.id), rng).slice(0, count));
+  return g.faces.filter((f) => (f.sides % 2 === 1) !== deviating.has(f.id)).map((f) => f.id);
+}
+
+/** Join the given faces in pairs, so that each of them holds one line end. */
+function initialPaths(s: State, ends: number[], far: boolean): boolean {
+  const open = new Set(shuffle([...ends], s.rng));
   while (open.size) {
     // the most enclosed face first, so that it does not get cut off
     const freedom = (f: number) => s.g.faces[f].edges.filter((e) => s.color[e] < 0 && open.has(s.across(e, f))).length;
@@ -191,6 +202,7 @@ export function maxLines(g: Polyhedron, colors: number): number {
 
 export function generate(g: Polyhedron, colors: number, fraction: number, rng: Rng = Math.random): Solution {
   const target = Math.min(Math.round(g.edges.length * fraction), maxLines(g, colors));
+  const emptyEdges = Math.round(g.edges.length * (1 - fraction));
   const deadline = Date.now() + TIME_LIMIT;
   let best: Int8Array | null = null;
   let bestGap = Infinity;
@@ -199,7 +211,7 @@ export function generate(g: Polyhedron, colors: number, fraction: number, rng: R
     if (attempt > 5000) break;
     const s = new State(g, colors, rng);
     // long random paths first; where they get in each other's way, join neighbours
-    if (!initialPaths(s, attempt < 10)) continue;
+    if (!initialPaths(s, chooseEnds(g, emptyEdges, rng), attempt < 10)) continue;
 
     // Anneal the distance to the target; the first phase only mixes the drawing.
     const mixing = 20 * g.edges.length;
@@ -234,7 +246,7 @@ export function validate(g: Polyhedron, edgeColor: number[], colors: number): st
     for (const e of f.edges) if (edgeColor[e] >= 0) cnt[edgeColor[e]]++;
     const ones = cnt.filter((x) => x === 1).length;
     if (cnt.some((x) => x > 2)) errs.push(`face ${f.id}: color used >2 times`);
-    if (ones !== f.sides % 2) errs.push(`face ${f.id} (${f.sides} sides): ${ones} line ends`);
+    if (ones > 1) errs.push(`face ${f.id} (${f.sides} sides): ${ones} line ends`);
   }
   return errs;
 }

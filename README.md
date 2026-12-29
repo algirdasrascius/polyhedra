@@ -21,14 +21,15 @@ Choose the kind of solid, the shape, **3–6 colors** and a line density from th
 
 - Each edge is crossed at its midpoint by at most one line.
 - A face never holds two pieces of the same color.
-- A face with an odd number of sides holds exactly one line end (drawn as a dot); a face with an even number of sides holds none.
-- So every line is either a loop or a path between two odd-sided faces.
+- Any face can hold a line end (drawn as a dot), but at most one.
+- Every line is either a loop or a path between two different faces.
+- A face with lines on all its edges has an end exactly when its number of sides is odd, so at *Full* density even-sided faces normally have none.
 
 ## How it works
 
 **Solids** ([src/solids.ts](src/solids.ts)): vertex coordinates are computed, not stored. Platonic and Archimedean solids come from symmetric point sets; most Johnson solids are assembled the way they are named, by stacking pyramids, cupolas, rotundas and (anti)prisms or by augmenting, diminishing and gyrating other solids. Only a few irregular ones use numerically solved constants. The faces follow from the convex hull.
 
-**Puzzles** ([src/generator.ts](src/generator.ts)): a solution is an edge coloring that satisfies the rules above. The generator joins the odd-sided faces in pairs with random paths, then anneals towards the requested density with moves that keep the drawing valid: toggling a color around a vertex, filling empty loops and swapping colors. Faces are then randomly rotated, so every puzzle is solvable.
+**Puzzles** ([src/generator.ts](src/generator.ts)): a solution is an edge coloring that satisfies the rules above. The generator randomly chooses the faces that hold line ends, joins them in pairs with random paths, then anneals towards the requested density with moves that keep the drawing valid: toggling a color around a vertex, filling empty loops and swapping colors. Faces are then randomly rotated, so every puzzle is solvable.
 
 *Full* is a best effort: with few colors, a large face cannot use all its edges (a decagon with 3 colors has at most 6 of 10).
 
