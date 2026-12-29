@@ -56,7 +56,7 @@ const DEFAULT_SOLID = findSolid('A10')!; // the buckyball
 /** Fill the shape list with the solids of one family. */
 function listShapes(familyId: string) {
   const { solids } = FAMILIES.find((f) => f.id === familyId)!;
-  shapeSel.replaceChildren(...solids.map((s) => new Option(familyId === 'J' ? `${s.id} ${s.name}` : s.name, s.id)));
+  shapeSel.replaceChildren(...solids.map((s) => new Option(s.name, s.id)));
 }
 function selectSolid(solid: Solid) {
   familySel.value = FAMILIES.find((f) => f.solids.includes(solid))!.id;
