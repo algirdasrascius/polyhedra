@@ -121,8 +121,6 @@ export class SolidView {
     const O = this.edgeLen * 0.25;
     const Z = Math.min(1, this.edgeLen / 0.4) * 0.006; // layer height
 
-    const dot = n === 3 ? 0.48 : 1; // a triangle has little room next to a passing line
-
     const byColor = new Map<number, number[]>();
     pattern.forEach((c, k) => {
       if (c >= 0) byColor.set(c, [...(byColor.get(c) ?? []), k]);
@@ -134,10 +132,11 @@ export class SolidView {
       this.addMesh(fv, ribbon(path, O, z), this.outlineMat);
       this.addMesh(fv, ribbon(path, W, z + 2 * Z / 6), this.lineMats[color]);
       if (slots.length === 1) {
+        // sized to fit into a triangle next to a passing line
         const c = path.points[1];
-        this.addMesh(fv, disc(c, dot * O * 1.15, z + 1 * Z / 6), this.outlineMat);
-        this.addMesh(fv, disc(c, dot * W * 1.45, z + 3 * Z / 6), this.lineMats[color]);
-        this.addMesh(fv, disc(c, dot * W * 0.45, z + 4 * Z / 6), this.dotMat);
+        this.addMesh(fv, disc(c, this.edgeLen * 0.138, z + 1 * Z / 6), this.outlineMat);
+        this.addMesh(fv, disc(c, this.edgeLen * 0.104, z + 3 * Z / 6), this.lineMats[color]);
+        this.addMesh(fv, disc(c, this.edgeLen * 0.036, z + 4 * Z / 6), this.dotMat);
       }
     });
   }

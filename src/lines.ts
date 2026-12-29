@@ -33,12 +33,14 @@ export function throughPath(n: number, edgeLen: number, j: number, k: number): P
   return { points, startDir: times(u, -1), endDir: v };
 }
 
-/** Piece from edge k straight to the line end; the last point is the center of the dot. */
+/** Distance from the edge to the center of a line end's dot, in edge lengths: halfway to the center of a triangle. */
+const END_DEPTH = 1 / (4 * Math.sqrt(3));
+
+/** Piece from edge k straight to the line end, the same on every face; the last point is the center of the dot. */
 export function endPath(n: number, edgeLen: number, k: number): Path {
   const apothem = edgeLen / (2 * Math.tan(Math.PI / n));
   const u = edgeNormal(n, k);
-  // in a triangle the dot moves towards its edge to make room for a passing line
-  return { points: [times(u, apothem), times(u, n === 3 ? apothem * 0.5 : 0)], startDir: times(u, -1), endDir: times(u, -1) };
+  return { points: [times(u, apothem), times(u, apothem - END_DEPTH * edgeLen)], startDir: times(u, -1), endDir: times(u, -1) };
 }
 
 /** Triangle: circular arc around the vertex between the two edges. */

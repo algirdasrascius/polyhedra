@@ -37,6 +37,16 @@ function checkEnd(n: number, k: number, path: Path, atStart: boolean, label: str
   }
 }
 
+// line ends must look the same on every face
+const depths = [3, 4, 5, 6, 8, 10].map((n) => {
+  const [[ax, ay], [bx, by]] = endPath(n, L, 0).points;
+  return Math.hypot(ax - bx, ay - by);
+});
+if (depths.some((d) => !near(d, depths[0], 1e-9))) {
+  bad++;
+  console.log(`line ends differ in length: ${depths}`);
+}
+
 for (const n of [3, 4, 5, 6, 8, 10])
   for (let j = 0; j < n; j++) {
     checkEnd(n, j, endPath(n, L, j), true, `${n}-gon, end at ${j}`);
