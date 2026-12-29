@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import type { Face, Polyhedron } from './geometry';
-import { endPath, ribbon, throughPath } from './lines';
+import { END_RADII, endPath, ribbon, throughPath } from './lines';
 import type { P2 } from './lines';
 
 export const PALETTE = ['#e53935', '#1e88e5', '#fdd835', '#43a047', '#8e24aa', '#fb8c00'];
@@ -132,11 +132,10 @@ export class SolidView {
       this.addMesh(fv, ribbon(path, O, z), this.outlineMat);
       this.addMesh(fv, ribbon(path, W, z + 2 * Z / 6), this.lineMats[color]);
       if (slots.length === 1) {
-        // sized to fit into a triangle next to a passing line
         const c = path.points[1];
-        this.addMesh(fv, disc(c, this.edgeLen * 0.138, z + 1 * Z / 6), this.outlineMat);
-        this.addMesh(fv, disc(c, this.edgeLen * 0.104, z + 3 * Z / 6), this.lineMats[color]);
-        this.addMesh(fv, disc(c, this.edgeLen * 0.036, z + 4 * Z / 6), this.dotMat);
+        this.addMesh(fv, disc(c, this.edgeLen * END_RADII.outline, z + 1 * Z / 6), this.outlineMat);
+        this.addMesh(fv, disc(c, this.edgeLen * END_RADII.color, z + 3 * Z / 6), this.lineMats[color]);
+        this.addMesh(fv, disc(c, this.edgeLen * END_RADII.dot, z + 4 * Z / 6), this.dotMat);
       }
     });
   }
@@ -243,7 +242,7 @@ function coreGeometry(geo: Polyhedron): THREE.BufferGeometry {
 }
 
 function disc([x, y]: P2, r: number, z: number): THREE.BufferGeometry {
-  const g = new THREE.CircleGeometry(r, 28);
+  const g = new THREE.CircleGeometry(r, 48);
   g.translate(x, y, z);
   return g;
 }

@@ -33,14 +33,18 @@ export function throughPath(n: number, edgeLen: number, j: number, k: number): P
   return { points, startDir: times(u, -1), endDir: v };
 }
 
-/** Distance from the edge to the center of a line end's dot, in edge lengths: halfway to the center of a triangle. */
-const END_DEPTH = 1 / (4 * Math.sqrt(3));
+/**
+ * Radii of a line end's circles in edge lengths, the same on every face. The outline touches the edge.
+ * The size is limited by triangles: there the circle covers part of a passing line, but about half
+ * of that line's width stays visible.
+ */
+export const END_RADII = { outline: 0.185, color: 0.15, dot: 0.052 };
 
 /** Piece from edge k straight to the line end, the same on every face; the last point is the center of the dot. */
 export function endPath(n: number, edgeLen: number, k: number): Path {
   const apothem = edgeLen / (2 * Math.tan(Math.PI / n));
   const u = edgeNormal(n, k);
-  return { points: [times(u, apothem), times(u, apothem - END_DEPTH * edgeLen)], startDir: times(u, -1), endDir: times(u, -1) };
+  return { points: [times(u, apothem), times(u, apothem - END_RADII.outline * edgeLen)], startDir: times(u, -1), endDir: times(u, -1) };
 }
 
 /** Triangle: circular arc around the vertex between the two edges. */
