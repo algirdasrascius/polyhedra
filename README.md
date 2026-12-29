@@ -1,0 +1,53 @@
+# Polyhedra Lines
+
+A 3D rotation puzzle, a generalisation of [Buckyball Lines](https://github.com/algirdasrascius/buckyball) to 110 solids:
+
+- 5 [Platonic solids](https://mathworld.wolfram.com/PlatonicSolid.html)
+- 13 [Archimedean solids](https://mathworld.wolfram.com/ArchimedeanSolid.html)
+- 92 [Johnson solids](https://mathworld.wolfram.com/JohnsonSolid.html)
+
+Every face carries pieces of colored lines and starts randomly rotated. Turn the faces until every line connects across every edge.
+
+## How to play
+
+- **Tap / click** a face to rotate it clockwise.
+- **Right-click** or **Shift+click** rotates counter-clockwise.
+- **Drag** to spin the solid; **pinch / scroll** to zoom.
+- The puzzle is solved when the *mismatched* counter reaches 0: along every edge, both neighbouring faces show the same line color (or both show none).
+
+Choose the kind of solid, the shape, **3–6 colors** and a line density from the bottom bar. **New game** makes a new random puzzle with these settings; **Random** also picks the solid, colors and density at random. *Show solved faces* tints faces whose edges all match.
+
+## Rules of the line drawing
+
+- Each edge is crossed at its midpoint by at most one line.
+- A face never holds two pieces of the same color.
+- A face with an odd number of sides holds exactly one line end (drawn as a dot); a face with an even number of sides holds none.
+- So every line is either a loop or a path between two odd-sided faces.
+
+## How it works
+
+**Solids** ([src/solids.ts](src/solids.ts)): vertex coordinates are computed, not stored. Platonic and Archimedean solids come from symmetric point sets; most Johnson solids are assembled the way they are named, by stacking pyramids, cupolas, rotundas and (anti)prisms or by augmenting, diminishing and gyrating other solids. Only a few irregular ones use numerically solved constants. The faces follow from the convex hull.
+
+**Puzzles** ([src/generator.ts](src/generator.ts)): a solution is an edge coloring that satisfies the rules above. The generator joins the odd-sided faces in pairs with random paths, then anneals towards the requested density with moves that keep the drawing valid: toggling a color around a vertex, filling empty loops and swapping colors. Faces are then randomly rotated, so every puzzle is solvable.
+
+*Full* is a best effort: with few colors, a large face cannot use all its edges (a decagon with 3 colors has at most 6 of 10).
+
+## Development
+
+Requires Node.js 20+.
+
+```bash
+npm install
+npm run dev          # dev server at http://localhost:5173
+npm run build        # type-check and build dist/index.html (single self-contained file)
+npm run test:solids  # check all solids: face counts, regularity, convexity, symmetry
+npm run test:gen     # validate generated puzzles for all solids, colors and densities
+```
+
+| File | Purpose |
+| --- | --- |
+| [src/geometry.ts](src/geometry.ts) | Convex hull, polyhedron topology |
+| [src/solids.ts](src/solids.ts) | Catalogue of the 110 solids |
+| [src/generator.ts](src/generator.ts) | Puzzle generation and rule validation |
+| [src/view.ts](src/view.ts) | three.js rendering of faces and lines |
+| [src/main.ts](src/main.ts) | Game state, input handling, UI |

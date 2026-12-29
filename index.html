@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#141824" />
+    <title>Polyhedra Lines</title>
+    <meta name="description" content="A 3D rotation puzzle on Platonic, Archimedean and Johnson solids: turn the faces until every colored line connects." />
+  </head>
+  <body>
+    <canvas id="solid"></canvas>
+
+    <header class="hud">
+      <div>
+        <h1>Polyhedra <span>Lines</span></h1>
+        <p class="solid"><b id="solid-name"></b> <small id="solid-info"></small></p>
+      </div>
+      <div class="stats">
+        <div><b id="left">0</b><small>mismatched</small></div>
+        <div><b id="moves">0</b><small>moves</small></div>
+        <div><b id="time">0:00</b><small>time</small></div>
+      </div>
+    </header>
+
+    <footer class="controls">
+      <label>Solid <select id="family"></select></label>
+      <label>Shape <select id="shape"></select></label>
+      <label>Colors
+        <select id="colors">
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+        </select>
+      </label>
+      <label>Lines <select id="density"></select></label>
+      <label class="check"><input type="checkbox" id="assist" /> Show solved faces</label>
+      <span id="swatches"></span>
+      <button id="new" class="primary">New game</button>
+      <button id="random" title="Random solid, colors and line density">Random</button>
+      <button id="help-btn" aria-label="How to play">?</button>
+    </footer>
+
+    <div id="busy" class="toast">Generating…</div>
+
+    <div id="overlay" class="panel-wrap">
+      <div class="panel">
+        <h2>Solved!</h2>
+        <p id="solved-stats"></p>
+        <div class="row">
+          <button id="again" class="primary">Play again</button>
+          <button id="close-solved">Admire it</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="help" class="panel-wrap">
+      <div class="panel">
+        <h2>How to play</h2>
+        <p>Every face of the solid carries pieces of colored lines. The faces were shuffled by rotating them.</p>
+        <p><b>Rotate faces</b> until, along every edge, the line color on one face continues on the neighbouring face (or both sides are empty).</p>
+        <ul>
+          <li><b>Tap / click</b> a face to rotate it clockwise.</li>
+          <li><b>Right-click</b> or <b>Shift+click</b> rotates counter-clockwise.</li>
+          <li><b>Drag</b> to spin the solid; <b>pinch / scroll</b> to zoom.</li>
+        </ul>
+        <p>Each line is a loop or ends in a dot at both ends. Every face with an odd number of sides (triangle, pentagon) holds exactly one line end, the other faces none. A face never holds two pieces of the same color.</p>
+        <p>Pick a Platonic, Archimedean or Johnson solid below, or press <b>Random</b> for a surprise.</p>
+        <div class="row"><button id="help-close" class="primary">Let's play</button></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
