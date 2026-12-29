@@ -8,6 +8,8 @@ A 3D rotation puzzle, a generalisation of [Buckyball Lines](https://github.com/a
 
 Every face carries pieces of colored lines and starts randomly rotated. Turn the faces until every line connects across every edge.
 
+**Play:** https://algirdasrascius.github.io/polyhedra/
+
 ## How to play
 
 - **Tap / click** a face to rotate it clockwise.
@@ -54,3 +56,5 @@ npm run test:gen     # validate generated puzzles for all solids, colors and den
 | [src/lines.ts](src/lines.ts) | Shapes of the line pieces on a face |
 | [src/view.ts](src/view.ts) | three.js rendering of faces and lines |
 | [src/main.ts](src/main.ts) | Game state, input handling, UI |
+
+Pushing to `main` builds and deploys to GitHub Pages via [.github/workflows/pages.yml](.github/workflows/pages.yml).
