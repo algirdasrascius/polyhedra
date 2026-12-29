@@ -34,10 +34,11 @@
         </select>
       </label>
       <label>Lines <select id="density"></select></label>
+      <label title="Share of lines that have ends; the others are closed loops">Open lines <select id="open"></select></label>
       <label class="check"><input type="checkbox" id="assist" /> Show solved faces</label>
       <span id="swatches"></span>
       <button id="new" class="primary">New game</button>
-      <button id="random" title="Random solid, colors and line density">Random</button>
+      <button id="random" title="Random solid, colors and lines">Random</button>
       <button id="help-btn" aria-label="How to play">?</button>
     </footer>
 
@@ -49,7 +50,7 @@
         <p id="solved-stats"></p>
         <div class="row">
           <button id="again" class="primary">Play again</button>
-          <button id="again-random" title="Random solid, colors and line density">Play random</button>
+          <button id="again-random" title="Random solid, colors and lines">Play random</button>
           <button id="close-solved">Admire it</button>
         </div>
       </div>
@@ -65,7 +66,7 @@
           <li><b>Right-click</b> or <b>Shift+click</b> rotates counter-clockwise.</li>
           <li><b>Drag</b> to spin the solid; <b>pinch / scroll</b> to zoom.</li>
         </ul>
-        <p>Each line is a loop or ends in a dot at both ends. Any face can hold a line end, but never more than one. A face also never holds two pieces of the same color.</p>
+        <p>Each line is a loop or ends in a dot at both ends. Any face can hold a line end, but never more than one. <b>Open lines</b> sets how many of the lines have ends. A face never holds two pieces of the same color.</p>
         <p>Pick a Platonic, Archimedean or Johnson solid below, or press <b>Random</b> for a surprise.</p>
         <div class="row"><button id="help-close" class="primary">Let's play</button></div>
       </div>

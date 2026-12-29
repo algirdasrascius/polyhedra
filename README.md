@@ -15,7 +15,7 @@ Every face carries pieces of colored lines and starts randomly rotated. Turn the
 - **Drag** to spin the solid; **pinch / scroll** to zoom.
 - The puzzle is solved when the *mismatched* counter reaches 0: along every edge, both neighbouring faces show the same line color (or both show none).
 
-Choose the kind of solid, the shape, **3–6 colors** and a line density from the bottom bar. **New game** makes a new random puzzle with these settings; **Random** also picks the solid, colors and density at random. *Show solved faces* tints faces whose edges all match.
+Choose the kind of solid, the shape, **3–6 colors**, a line density and the share of **open lines** (lines with ends, as opposed to closed loops) from the bottom bar. **New game** makes a new random puzzle with these settings; **Random** also picks the solid, colors, density and share at random. *Show solved faces* tints faces whose edges all match.
 
 ## Rules of the line drawing
 
@@ -23,15 +23,15 @@ Choose the kind of solid, the shape, **3–6 colors** and a line density from th
 - A face never holds two pieces of the same color.
 - Any face can hold a line end (drawn as a dot), but at most one.
 - Every line is either a loop or a path between two different faces.
-- A face with lines on all its edges has an end exactly when its number of sides is odd, so at *Full* density even-sided faces normally have none.
+- A face with lines on all its edges has an end exactly when its number of sides is odd, so the highest densities cannot be reached with every share of open lines.
 
 ## How it works
 
 **Solids** ([src/solids.ts](src/solids.ts)): vertex coordinates are computed, not stored. Platonic and Archimedean solids come from symmetric point sets; most Johnson solids are assembled the way they are named, by stacking pyramids, cupolas, rotundas and (anti)prisms or by augmenting, diminishing and gyrating other solids. Only a few irregular ones use numerically solved constants. The faces follow from the convex hull.
 
-**Puzzles** ([src/generator.ts](src/generator.ts)): a solution is an edge coloring that satisfies the rules above. The generator randomly chooses the faces that hold line ends, joins them in pairs with random paths, then anneals towards the requested density with moves that keep the drawing valid: toggling a color around a vertex, filling empty loops and swapping colors. Faces are then randomly rotated, so every puzzle is solvable.
+**Puzzles** ([src/generator.ts](src/generator.ts)): a solution is an edge coloring that satisfies the rules above. Starting from an empty drawing, the generator applies random moves that keep it valid: drawing or erasing single edges, toggling a color around a vertex, filling empty loops and swapping colors. Simulated annealing steers it towards the requested density and share of open lines. Faces are then randomly rotated, so every puzzle is solvable.
 
-*Full* is a best effort: with few colors, a large face cannot use all its edges (a decagon with 3 colors has at most 6 of 10).
+The share of open lines takes precedence and is met as closely as the number of lines allows; the density is a best effort. With few colors, a large face cannot use all its edges (a decagon with 3 colors has at most 6 of 10), and a triangle without a line end uses at most 2 of 3.
 
 ## Development
 

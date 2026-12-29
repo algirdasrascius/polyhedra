@@ -1,5 +1,5 @@
 import './style.css';
-import { DENSITIES, generate } from './generator';
+import { DENSITIES, OPEN_SHARES, generate } from './generator';
 import type { Polyhedron } from './geometry';
 import { FAMILIES, buildSolid, findSolid } from './solids';
 import type { Solid } from './solids';
@@ -12,6 +12,7 @@ const familySel = $<HTMLSelectElement>('family');
 const shapeSel = $<HTMLSelectElement>('shape');
 const colorsSel = $<HTMLSelectElement>('colors');
 const densitySel = $<HTMLSelectElement>('density');
+const openSel = $<HTMLSelectElement>('open');
 const assistBox = $<HTMLInputElement>('assist');
 const movesEl = $('moves');
 const timeEl = $('time');
@@ -23,6 +24,7 @@ const busy = $('busy');
 
 for (const f of FAMILIES) familySel.add(new Option(f.label, f.id));
 for (const d of DENSITIES) densitySel.add(new Option(d.label, d.id));
+for (const o of OPEN_SHARES) openSel.add(new Option(o.label, o.id));
 // Storage may be missing or throw (sandboxed frames); the game works without it.
 const store = {
   get(key: string) {
@@ -44,10 +46,17 @@ interface Settings {
   solid: string;
   colors: number;
   density: string;
+  open: string;
   assist: boolean;
 }
 const saveSettings = () => {
-  const settings: Settings = { solid: shapeSel.value, colors: Number(colorsSel.value), density: densitySel.value, assist: assistBox.checked };
+  const settings: Settings = {
+    solid: shapeSel.value,
+    colors: Number(colorsSel.value),
+    density: densitySel.value,
+    open: openSel.value,
+    assist: assistBox.checked,
+  };
   store.set('polyhedra.settings', JSON.stringify(settings));
 };
 
@@ -75,6 +84,8 @@ colorsSel.value = String(saved.colors);
 if (!colorsSel.value) colorsSel.value = '4';
 densitySel.value = saved.density ?? '';
 if (!densitySel.value) densitySel.value = 'medium';
+openSel.value = saved.open ?? '';
+if (!openSel.value) openSel.value = '50';
 assistBox.checked = !!saved.assist;
 
 const view = new SolidView(canvas);
@@ -124,11 +135,12 @@ function refreshStatus() {
   }
 }
 
-/** Start a puzzle with the selected shape, colors and density. */
+/** Start a puzzle with the selected settings. */
 function newGame() {
   const solid = findSolid(shapeSel.value)!;
   const colors = Number(colorsSel.value);
   const density = DENSITIES.find((d) => d.id === densitySel.value)!;
+  const { share } = OPEN_SHARES.find((o) => o.id === openSel.value)!;
   saveSettings();
   overlay.classList.remove('show');
   clearTimeout(solvedTimer);
@@ -141,7 +153,7 @@ function newGame() {
       solidId = solid.id;
       view.setSolid(geo);
     }
-    const sol = generate(geo, colors, density.fraction);
+    const sol = generate(geo, colors, density.fraction, share);
     patterns = geo.faces.map((f) => f.edges.map((e) => sol.edgeColor[e]));
     shuffleFaces();
     startGame(solid, colors);
@@ -149,7 +161,7 @@ function newGame() {
   }, 30);
 }
 
-/** Pick everything at random: kind of solid, shape, colors and density. */
+/** Pick everything at random: kind of solid, shape, colors, density and share of open lines. */
 function randomGame() {
   const pick = <T>(list: ArrayLike<T>) => list[Math.floor(Math.random() * list.length)];
   // choose the family first, otherwise nearly every game would be a Johnson solid
@@ -159,6 +171,7 @@ function randomGame() {
   selectSolid(solid);
   colorsSel.value = pick(colorsSel.options).value;
   densitySel.value = pick(densitySel.options).value;
+  openSel.value = pick(openSel.options).value;
   newGame();
 }
 
@@ -312,6 +325,7 @@ assistBox.addEventListener('change', () => {
 });
 colorsSel.addEventListener('change', newGame);
 densitySel.addEventListener('change', newGame);
+openSel.addEventListener('change', newGame);
 function layout() {
   const top = document.querySelector('.hud')!.getBoundingClientRect().bottom;
   const bottom = window.innerHeight - document.querySelector('.controls')!.getBoundingClientRect().top;
