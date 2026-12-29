@@ -31,7 +31,7 @@ Choose the kind of solid, the shape, **3–6 colors**, a line density and the sh
 
 **Solids** ([src/solids.ts](src/solids.ts)): vertex coordinates are computed, not stored. Platonic and Archimedean solids come from symmetric point sets; most Johnson solids are assembled the way they are named, by stacking pyramids, cupolas, rotundas and (anti)prisms or by augmenting, diminishing and gyrating other solids. Only a few irregular ones use numerically solved constants. The faces follow from the convex hull.
 
-**Puzzles** ([src/generator.ts](src/generator.ts)): a solution is an edge coloring that satisfies the rules above. Starting from an empty drawing, the generator applies random moves that keep it valid: drawing or erasing single edges, toggling a color around a vertex, filling empty loops and swapping colors. Simulated annealing steers it towards the requested density and share of open lines. Faces are then randomly rotated, so every puzzle is solvable.
+**Puzzles** ([src/generator.ts](src/generator.ts)): a solution is an edge coloring that satisfies the rules above. Starting from an empty drawing, the generator applies random moves that keep it valid: drawing or erasing single edges, toggling a color around a vertex, filling empty loops and swapping colors. Simulated annealing steers it towards the requested density and share of open lines, and away from very short loops. Faces are then randomly rotated, so every puzzle is solvable.
 
 The share of open lines takes precedence and is met as closely as the number of lines allows; the density is a best effort. With few colors, a large face cannot use all its edges (a decagon with 3 colors has at most 6 of 10), and a triangle without a line end uses at most 2 of 3.
 

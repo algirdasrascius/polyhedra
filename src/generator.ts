@@ -165,11 +165,13 @@ export interface LineCount {
   loops: number;
   /** Open lines that cross only one edge. */
   short: number;
+  /** Number of edges crossed by each loop. */
+  loopLengths: number[];
 }
 
 export function countLines(g: Polyhedron, edgeColor: ArrayLike<number>): LineCount {
   const seen = new Uint8Array(g.edges.length);
-  const result = { open: 0, loops: 0, short: 0 };
+  const result: LineCount = { open: 0, loops: 0, short: 0, loopLengths: [] };
   for (const start of g.edges) {
     const c = edgeColor[start.id];
     if (c < 0 || seen[start.id]) continue;
@@ -183,7 +185,12 @@ export function countLines(g: Polyhedron, edgeColor: ArrayLike<number>): LineCou
         if (!seen[e]) length++;
         seen[e] = 1;
         const from: number = e;
-        e = g.faces[f].edges.find((x) => x !== from && edgeColor[x] === c);
+        e = undefined;
+        for (const x of g.faces[f].edges)
+          if (x !== from && edgeColor[x] === c) {
+            e = x;
+            break;
+          }
         if (e === start.id) {
           closed = true;
           break;
@@ -192,8 +199,10 @@ export function countLines(g: Polyhedron, edgeColor: ArrayLike<number>): LineCou
       }
       if (closed) break;
     }
-    if (closed) result.loops++;
-    else {
+    if (closed) {
+      result.loops++;
+      result.loopLengths.push(length);
+    } else {
       result.open++;
       if (length === 1) result.short++;
     }
@@ -217,10 +226,16 @@ export function maxLines(g: Polyhedron, colors: number, openShare: number): numb
 }
 
 /** While annealing, missing the share by one line is as bad as missing the density by this many edges. */
-const SHARE_WEIGHT = 3;
+const SHARE_WEIGHT = 8;
+/** ... and a loop that is too short by one edge as bad as this many edges. */
+const LOOP_WEIGHT = 0.3;
+
+/** Loops should cross at least this many edges, where possible. The smallest loops, around a vertex, have 3 to 5. */
+export const loopTarget = (g: Polyhedron) => Math.round(1.3 * Math.sqrt(g.edges.length));
 
 export function generate(g: Polyhedron, colors: number, fraction: number, openShare: number, rng: Rng = Math.random): Solution {
   const target = Math.min(Math.round(g.edges.length * fraction), maxLines(g, colors, openShare));
+  const wantedLoop = loopTarget(g);
   const deadline = Date.now() + TIME_LIMIT;
   let best: Int8Array | null = null;
   let bestGap = Infinity;
@@ -231,9 +246,11 @@ export function generate(g: Polyhedron, colors: number, fraction: number, openSh
       const lines = countLines(g, s.color);
       const density = Math.abs(s.used - target);
       const share = shareGap(lines, openShare);
+      let loops = 0;
+      for (const length of lines.loopLengths) loops += LOOP_WEIGHT * Math.max(0, wantedLoop - length);
       return {
-        gap: density + 1000 * share, // for choosing the result: the share comes first
-        energy: density + SHARE_WEIGHT * share + lines.short / 2, // lines crossing a single edge are dull: avoid them if possible
+        gap: density + loops + 1000 * share, // for choosing the result: the share comes first
+        energy: density + loops + SHARE_WEIGHT * share + lines.short / 2, // lines crossing a single edge are dull: avoid them if possible
       };
     };
     let now = evaluate();
@@ -241,6 +258,8 @@ export function generate(g: Polyhedron, colors: number, fraction: number, openSh
     // Anneal; the first phase only mixes the drawing.
     const mixing = 40 * g.edges.length;
     const iterations = 1500 * g.edges.length;
+    const start = Date.now();
+    let T = 0;
     for (let i = 0; i < iterations; i++) {
       if (i > mixing && s.used > 0) {
         if (now.gap < bestGap) {
@@ -249,8 +268,12 @@ export function generate(g: Polyhedron, colors: number, fraction: number, openSh
         }
         if (now.gap === 0) break;
       }
-      if ((i & 255) === 0 && best && Date.now() > deadline) break;
-      const T = 1.2 * (1 - i / iterations) + 0.05;
+      if ((i & 255) === 0) {
+        // cool down in time even where the iterations take longer than the time limit
+        const elapsed = (Date.now() - start) / (deadline - start);
+        if (elapsed > 1 && best) break;
+        T = 1.2 * Math.max(0, 1 - Math.max(i / iterations, elapsed)) + 0.05;
+      }
       const saved = s.color.slice();
       if (!s.randomMove(openShare > 0)) continue;
       const next = evaluate();

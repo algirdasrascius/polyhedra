@@ -14,13 +14,16 @@ interface Report {
   shares: { puzzles: number; sum: number; off: number }[];
   /** Per density: number of puzzles, sum of (used edges / target). */
   densities: { puzzles: number; sum: number }[];
+  /** Length of all loops together, and their number. */
+  loopEdges: number;
+  loops: number;
   invalid: string[];
   /** Puzzles that do not have the requested share of open lines. */
   missed: string[];
 }
 
 function check(shard: number, shards: number, runs: number): Report {
-  const report: Report = { puzzles: 0, slowest: 0, shares: OPEN_SHARES.map(() => ({ puzzles: 0, sum: 0, off: 0 })), densities: DENSITIES.map(() => ({ puzzles: 0, sum: 0 })), invalid: [], missed: [] };
+  const report: Report = { puzzles: 0, slowest: 0, shares: OPEN_SHARES.map(() => ({ puzzles: 0, sum: 0, off: 0 })), densities: DENSITIES.map(() => ({ puzzles: 0, sum: 0 })), loopEdges: 0, loops: 0, invalid: [], missed: [] };
   for (const [index, solid] of FAMILIES.flatMap((f) => f.solids).entries()) {
     if (index % shards !== shard) continue;
     const g = buildSolid(solid);
@@ -38,6 +41,8 @@ function check(shard: number, shards: number, runs: number): Report {
           const used = edgeColor.filter((c) => c >= 0).length;
           const lines = countLines(g, edgeColor);
           const stats = report.shares[shareIndex];
+          report.loops += lines.loops;
+          report.loopEdges += lines.loopLengths.reduce((a, b) => a + b, 0);
           stats.puzzles++;
           stats.sum += lines.open / Math.max(1, lines.open + lines.loops);
           if (shareGap(lines, share) > 0) {
@@ -90,6 +95,8 @@ if (isWorker) {
     const sum = (key: 'puzzles' | 'sum' | 'off') => reports.reduce((n, r) => n + r.shares[i][key], 0);
     console.log(`${id}% open: ${((100 * sum('sum')) / sum('puzzles')).toFixed(1)}% on average, ${sum('off')} of ${sum('puzzles')} off by a line or more`);
   });
+  const total = (key: 'loops' | 'loopEdges') => reports.reduce((n, r) => n + r[key], 0);
+  console.log(`loops cross ${(total('loopEdges') / total('loops')).toFixed(1)} edges on average`);
   console.log(invalid.length ? `INVALID:\n${invalid.join('\n')}` : 'all valid');
   process.exitCode = invalid.length ? 1 : 0;
 }
