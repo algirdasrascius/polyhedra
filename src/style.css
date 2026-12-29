@@ -118,6 +118,7 @@ button:active { transform: translateY(1px); }
 #overlay { background: transparent; align-items: flex-start; padding-top: 80px; }
 #overlay .panel { text-align: center; }
 #overlay .row { justify-content: center; }
+#overlay button { white-space: nowrap; }
 
 @media (max-width: 560px) {
   h1 { font-size: 16px; }
@@ -127,6 +128,8 @@ button:active { transform: translateY(1px); }
   .stats b { font-size: 17px; }
   .controls { gap: 8px 10px; padding: 8px 10px; }
   #swatches { display: none; }
+  #overlay .panel { padding: 18px 12px; }
+  #overlay .row { gap: 8px; }
   #shape { width: 180px; }
   p.solid small { display: block; }
 }

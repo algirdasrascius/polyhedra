@@ -301,6 +301,7 @@ familySel.addEventListener('change', () => {
 });
 shapeSel.addEventListener('change', newGame);
 $('again').addEventListener('click', newGame);
+$('again-random').addEventListener('click', randomGame);
 $('close-solved').addEventListener('click', () => overlay.classList.remove('show'));
 $('help-btn').addEventListener('click', () => help.classList.toggle('show'));
 $('help-close').addEventListener('click', () => help.classList.remove('show'));
