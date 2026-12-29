@@ -2,6 +2,8 @@
 
 import * as THREE from 'three';
 import type { Face, Polyhedron } from './geometry';
+import { endPath, ribbon, throughPath } from './lines';
+import type { P2 } from './lines';
 
 export const PALETTE = ['#e53935', '#1e88e5', '#fdd835', '#43a047', '#8e24aa', '#fb8c00'];
 
@@ -27,8 +29,6 @@ interface FaceView {
   angle: number;
   target: number;
 }
-
-type P2 = [number, number];
 
 export class SolidView {
   readonly renderer: THREE.WebGLRenderer;
@@ -117,19 +117,11 @@ export class SolidView {
   private drawLines(fv: FaceView, pattern: number[]) {
     const face = fv.face;
     const n = face.sides;
-    const apothem = this.edgeLen / (2 * Math.tan(Math.PI / n));
-    const mid = (k: number): P2 => {
-      const a = (2 * Math.PI * (k + 0.5)) / n;
-      return [Math.cos(a) * apothem, Math.sin(a) * apothem];
-    };
-    // vertex 0 lies on +x, so edge k's midpoint is at angle (k + 0.5) * 2pi/n
     const W = this.edgeLen * 0.15;
     const O = this.edgeLen * 0.25;
     const Z = Math.min(1, this.edgeLen / 0.4) * 0.006; // layer height
 
-    // A triangle has no room for a dot next to a passing line, so its dot is smaller and off center.
-    const dot = n === 3 ? 0.55 : 1;
-    const end = (k: number): P2 => (n === 3 ? [mid(k)[0] * 0.45, mid(k)[1] * 0.45] : [0, 0]);
+    const dot = n === 3 ? 0.48 : 1; // a triangle has little room next to a passing line
 
     const byColor = new Map<number, number[]>();
     pattern.forEach((c, k) => {
@@ -138,22 +130,11 @@ export class SolidView {
     const lines = [...byColor.entries()].sort((a, b) => b[1].length - a[1].length); // terminals last (on top)
     lines.forEach(([color, slots], i) => {
       const z = (i + 0.7) * Z;
-      let pts: P2[];
-      if (slots.length === 2) {
-        const [p, q] = [mid(slots[0]), mid(slots[1])];
-        let sep = Math.abs(slots[0] - slots[1]);
-        sep = Math.min(sep, n - sep);
-        const pull = n === 3 ? 0.2 : sep === 1 ? 0.5 : 0.6;
-        const p1: P2 = [p[0] * (1 - pull), p[1] * (1 - pull)];
-        const q1: P2 = [q[0] * (1 - pull), q[1] * (1 - pull)];
-        pts = bezier(p, p1, q1, q, 24);
-      } else {
-        pts = [mid(slots[0]), end(slots[0])];
-      }
-      this.addMesh(fv, ribbon(pts, O, z), this.outlineMat);
-      this.addMesh(fv, ribbon(pts, W, z + 2 * Z / 6), this.lineMats[color]);
+      const path = slots.length === 2 ? throughPath(n, this.edgeLen, slots[0], slots[1]) : endPath(n, this.edgeLen, slots[0]);
+      this.addMesh(fv, ribbon(path, O, z), this.outlineMat);
+      this.addMesh(fv, ribbon(path, W, z + 2 * Z / 6), this.lineMats[color]);
       if (slots.length === 1) {
-        const c = end(slots[0]);
+        const c = path.points[1];
         this.addMesh(fv, disc(c, dot * O * 1.15, z + 1 * Z / 6), this.outlineMat);
         this.addMesh(fv, disc(c, dot * W * 1.45, z + 3 * Z / 6), this.lineMats[color]);
         this.addMesh(fv, disc(c, dot * W * 0.45, z + 4 * Z / 6), this.dotMat);
@@ -259,42 +240,6 @@ function coreGeometry(geo: Polyhedron): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
-  return g;
-}
-
-function bezier(p0: P2, p1: P2, p2: P2, p3: P2, steps: number): P2[] {
-  const out: P2[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const u = 1 - t;
-    const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
-    out.push([a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]]);
-  }
-  return out;
-}
-
-/** Flat strip of the given width along a 2D polyline, at height z. */
-function ribbon(pts: P2[], width: number, z: number): THREE.BufferGeometry {
-  const pos: number[] = [];
-  const idx: number[] = [];
-  const h = width / 2;
-  for (let i = 0; i < pts.length; i++) {
-    const a = pts[Math.max(0, i - 1)];
-    const b = pts[Math.min(pts.length - 1, i + 1)];
-    let tx = b[0] - a[0], ty = b[1] - a[1];
-    const l = Math.hypot(tx, ty) || 1;
-    tx /= l;
-    ty /= l;
-    pos.push(pts[i][0] - ty * h, pts[i][1] + tx * h, z, pts[i][0] + ty * h, pts[i][1] - tx * h, z);
-    if (i > 0) {
-      const j = i * 2;
-      idx.push(j - 2, j - 1, j, j - 1, j + 1, j);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
-  g.setIndex(idx);
   return g;
 }
 

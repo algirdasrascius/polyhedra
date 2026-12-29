@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "npm run test:solids && npm run test:gen",
+    "test": "npm run test:solids && npm run test:lines && npm run test:gen",
     "test:solids": "tsx scripts/test-solids.ts",
+    "test:lines": "tsx scripts/test-lines.ts",
     "test:gen": "tsx scripts/test-gen.ts"
   },
   "dependencies": {

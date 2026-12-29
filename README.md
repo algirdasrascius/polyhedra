@@ -41,6 +41,7 @@ npm install
 npm run dev          # dev server at http://localhost:5173
 npm run build        # type-check and build dist/index.html (single self-contained file)
 npm run test:solids  # check all solids: face counts, regularity, convexity, symmetry
+npm run test:lines   # check that lines meet edges at their midpoints at 90 degrees
 npm run test:gen     # validate generated puzzles for all solids, colors and densities
 ```
 
@@ -49,5 +50,6 @@ npm run test:gen     # validate generated puzzles for all solids, colors and den
 | [src/geometry.ts](src/geometry.ts) | Convex hull, polyhedron topology |
 | [src/solids.ts](src/solids.ts) | Catalogue of the 110 solids |
 | [src/generator.ts](src/generator.ts) | Puzzle generation and rule validation |
+| [src/lines.ts](src/lines.ts) | Shapes of the line pieces on a face |
 | [src/view.ts](src/view.ts) | three.js rendering of faces and lines |
 | [src/main.ts](src/main.ts) | Game state, input handling, UI |
