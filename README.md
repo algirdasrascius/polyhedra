@@ -43,6 +43,7 @@ Requires Node.js 20+.
 npm install
 npm run dev          # dev server at http://localhost:5173
 npm run build        # type-check and build dist/index.html (single self-contained file)
+npm run favicon      # draw a new src/favicon.svg: a solved snub dodecahedron
 npm run test:solids  # check all solids: face counts, regularity, convexity, symmetry
 npm run test:lines   # check that lines meet edges at their midpoints at 90 degrees
 npm run test:gen     # validate generated puzzles for all solids, colors and densities

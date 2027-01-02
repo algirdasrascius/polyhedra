@@ -8,7 +8,7 @@ import type { P2 } from './lines';
 export const PALETTE = ['#e53935', '#1e88e5', '#fdd835', '#43a047', '#8e24aa', '#fb8c00'];
 
 /** Face tint by number of sides. */
-const FACE_COLORS: Record<number, THREE.Color> = {
+export const FACE_COLORS: Record<number, THREE.Color> = {
   3: new THREE.Color('#ead3cf'),
   4: new THREE.Color('#d5dfcb'),
   5: new THREE.Color('#c9d3e1'),
@@ -16,7 +16,10 @@ const FACE_COLORS: Record<number, THREE.Color> = {
   8: new THREE.Color('#d8cfe4'),
   10: new THREE.Color('#cbe0e0'),
 };
-const OUTLINE = '#1a1d26';
+/** Tint of faces whose edges all match. */
+export const SOLVED_COLOR = new THREE.Color('#b8f0b0');
+export const SOLVED_TINT = 0.55;
+export const OUTLINE = '#1a1d26';
 /** Height of the faces above the dark core. */
 const LIFT = 0.002;
 
@@ -156,7 +159,7 @@ export class SolidView {
   setHighlight(matched: boolean[] | null) {
     for (const fv of this.faces) {
       fv.material.color.copy(FACE_COLORS[fv.face.sides]);
-      if (matched && matched[fv.face.id]) fv.material.color.lerp(new THREE.Color('#b8f0b0'), 0.55);
+      if (matched && matched[fv.face.id]) fv.material.color.lerp(SOLVED_COLOR, SOLVED_TINT);
       fv.material.emissive.set(fv.face.id === this.hovered ? '#3a3a2a' : '#000000');
     }
   }

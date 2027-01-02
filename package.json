@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "favicon": "tsx scripts/make-favicon.ts",
     "test": "npm run test:solids && npm run test:lines && npm run test:gen",
     "test:solids": "tsx scripts/test-solids.ts",
     "test:lines": "tsx scripts/test-lines.ts",
